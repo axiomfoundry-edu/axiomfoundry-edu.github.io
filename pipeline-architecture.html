@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Axiom Foundry — Content Automation Pipeline Architecture</title>
+  <style>
+    :root {
+      --bg-deep: #0b1220;
+      --bg-panel: #131e33;
+      --bg-card: #182640;
+      --border: #26395c;
+      --gold: #d6b872;
+      --gold-dim: rgba(214, 184, 114, 0.16);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --emerald: #34d399;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #13213c 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 2.25rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      border: 1px solid rgba(214, 184, 114, 0.4);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.6rem; }
+    h1 span { color: var(--gold); }
+    header p { color: var(--text-muted); max-width: 720px; margin: 0 auto; font-size: 1.02rem; }
+
+    .simulator-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 2.5rem;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.65rem 1.15rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary { background: var(--gold); color: #0b1220; }
+    .btn-primary:hover { background: #e5ca87; transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--cyan);
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    .pipeline-track {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .node {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 0.85rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.28s ease;
+      user-select: none;
+    }
+
+    .node:hover { border-color: var(--cyan); transform: translateY(-3px); }
+    .node.active {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(214, 184, 114, 0.16), var(--bg-card));
+      box-shadow: 0 0 24px rgba(214, 184, 114, 0.25);
+      transform: translateY(-4px);
+    }
+    .node.completed { border-color: var(--emerald); }
+    .node-step { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .node.active .node-step { color: var(--gold); }
+    .node-icon { font-size: 1.65rem; margin-bottom: 0.35rem; display: block; }
+    .node-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.2rem; }
+    .node-role { font-size: 0.76rem; color: var(--cyan); }
+
+    .packet-bar-wrap { background: #0b1220; border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem 1.1rem; margin-bottom: 1.25rem; }
+    .packet-track { height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 0.65rem; }
+    .packet-fill { height: 100%; width: 14.28%; background: linear-gradient(90deg, var(--cyan), var(--gold)); border-radius: 999px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .packet-log { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.84rem; color: var(--emerald); }
+
+    .inspector {
+      background: rgba(11, 18, 32, 0.75);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 1.25rem 1.4rem;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 760px) { .inspector { grid-template-columns: 1fr; } }
+    .inspector h3 { font-size: 1.15rem; color: var(--gold); margin-bottom: 0.4rem; }
+    .inspector p { color: var(--text-main); font-size: 0.95rem; margin-bottom: 0.65rem; }
+
+    .payload-box {
+      background: #080d17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.95rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--cyan);
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .section-title { font-size: 1.45rem; font-weight: 800; margin: 2.25rem 0 1rem; display: flex; align-items: center; gap: 0.6rem; }
+    .section-title span { color: var(--gold); }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.15rem; }
+    .app-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.35rem; }
+    .app-card h4 { font-size: 1.08rem; color: var(--gold); margin-bottom: 0.2rem; }
+    .app-tag { display: inline-block; font-size: 0.75rem; font-weight: 600; color: var(--cyan); background: var(--cyan-dim); padding: 0.15rem 0.55rem; border-radius: 6px; margin-bottom: 0.75rem; }
+    .app-card p { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 0.55rem; }
+    .app-card p strong { color: var(--text-main); }
+
+    .handoff-list { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem; display: grid; gap: 0.85rem; }
+    .handoff-item { display: flex; align-items: flex-start; gap: 0.9rem; padding-bottom: 0.85rem; border-bottom: 1px solid rgba(38, 57, 92, 0.55); }
+    .handoff-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .step-num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: #0b1220; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; margin-top: 0.15rem; }
+
+    footer { text-align: center; margin-top: 3rem; color: var(--text-muted); font-size: 0.85rem; }
+    footer a { color: var(--gold); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Axiom Foundry • System Architecture</div>
+      <h1>How Your <span>Zero-Cost Automation Factory</span> Works</h1>
+      <p>
+        An interactive breakdown of how <strong>OpenRouter</strong>, <strong>Local Python</strong>,
+        <strong>Cloudinary</strong>, <strong>Airtable</strong>, <strong>Zapier</strong>,
+        <strong>Buffer</strong>, and <strong>IFTTT</strong> hand off your video from your Windows PC to all five social platforms.
+      </p>
+    </header>
+
+    <section class="simulator-box">
+      <div class="sim-controls">
+        <div class="btn-group">
+          <button class="btn-primary" id="playBtn">▶ Simulate Live Video Packet</button>
+          <button class="btn-secondary" id="prevBtn">← Previous Step</button>
+          <button class="btn-secondary" id="nextBtn">Next Step →</button>
+        </div>
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span id="statusText">Stage 1 of 7: OpenRouter AI Scriptwriter</span>
+        </div>
+      </div>
+
+      <div class="pipeline-track" id="pipelineTrack"></div>
+
+      <div class="packet-bar-wrap">
+        <div class="packet-track">
+          <div class="packet-fill" id="packetFill"></div>
+        </div>
+        <div class="packet-log" id="packetLog">
+          [PACKET] Waiting at Stage 1 — Click any box or press "Simulate Live Video Packet".
+        </div>
+      </div>
+
+      <div class="inspector">
+        <div>
+          <h3 id="inspTitle">1. OpenRouter — The AI Scriptwriter</h3>
+          <p id="inspDesc"></p>
+          <p id="inspHandoff" style="color: var(--gold); font-weight: 600;"></p>
+        </div>
+        <div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.35rem; text-transform: uppercase; letter-spacing: 0.05em;">
+            Live Data Payload at This Stage
+          </div>
+          <pre class="payload-box" id="inspPayload"></pre>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title"><span>01</span> What Each App Is &amp; Its Exact Role</h2>
+    <div class="cards-grid">
+      <div class="app-card">
+        <h4>OpenRouter</h4>
+        <div class="app-tag">Unified AI API Gateway ($0 Free Tier)</div>
+        <p><strong>What it is:</strong> A single API router that connects your Python script to dozens of AI language models using one key (<code>openrouter/free</code>).</p>
+        <p><strong>What it does for you:</strong> Powers <code>generate_scripts.py</code> to write your 5th-grader Feynman voiceover scripts and social captions automatically.</p>
+      </div>
+      <div class="app-card">
+        <h4>Local Python (Windows PC)</h4>
+        <div class="app-tag">The Courier &amp; Video Engine</div>
+        <p><strong>What it is:</strong> Your local automation script (<code>push_video.py</code>) running natively on Windows 11.</p>
+        <p><strong>What it does for you:</strong> Uploads your local <code>.mp4</code> file to Cloudinary, captures the public URL Cloudinary returns, and writes the new row straight into Airtable.</p>
+      </div>
+      <div class="app-card">
+        <h4>Cloudinary</h4>
+        <div class="app-tag">Cloud Media Warehouse ($0 Free Tier)</div>
+        <p><strong>What it is:</strong> A developer-focused cloud video and image hosting CDN.</p>
+        <p><strong>What it does for you:</strong> Cloud tools cannot access your private <code>C:\</code> drive. Cloudinary stores your <code>.mp4</code> and gives back a fast, public <code>https://cloudinary.com...</code> link.</p>
+      </div>
+      <div class="app-card">
+        <h4>Airtable</h4>
+        <div class="app-tag">Master Control Brain ($0 Free Tier)</div>
+        <p><strong>What it is:</strong> A cloud database that looks like a spreadsheet (<em>Axiom Foundry Content Brain</em>) but triggers live automations.</p>
+        <p><strong>What it does for you:</strong> Stores your Topic, Caption, and Cloudinary URL. Setting <strong>Status = Video Ready</strong> moves the row into your filtered view and wakes up Zapier.</p>
+      </div>
+      <div class="app-card">
+        <h4>Zapier</h4>
+        <div class="app-tag">The Traffic Controller ($0 Free Tier)</div>
+        <p><strong>What it is:</strong> A cloud automation bridge that watches for new records in one app and triggers actions in others.</p>
+        <p><strong>What it does for you:</strong> Watches your Airtable <code>Video Ready</code> view and fires two actions at once: publishing directly to <strong>Instagram (@AxiomFoundry)</strong> and sending the video to <strong>Buffer</strong>.</p>
+      </div>
+      <div class="app-card">
+        <h4>Buffer + IFTTT</h4>
+        <div class="app-tag">Multi-Channel Distribution ($0 Free Tier)</div>
+        <p><strong>Where Buffer kicks in:</strong> Right after Zapier hands over the Cloudinary link, Buffer queues and publishes your video to <strong>YouTube (@AxiomFoundry1)</strong>, <strong>TikTok (@AxiomFoundry)</strong>, and <strong>Pinterest</strong>.</p>
+        <p><strong>Where IFTTT kicks in:</strong> Detects the new public Short on YouTube and automatically tweets it to <strong>X (@axiomfoundryhq)</strong>.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title"><span>02</span> Who Pushes What? (Exact Hand-Off Sequence)</h2>
+    <div class="handoff-list">
+      <div class="handoff-item">
+        <div class="step-num">1</div>
+        <div><strong>Local Python pushes to Cloudinary:</strong> <code>push_video.py</code> reads your finished <code>.mp4</code> from Windows and uploads it to Cloudinary's API.</div>
+      </div>
+      <div class="handoff-item">
+        <div class="step-num">2</div>
+        <div><strong>Cloudinary returns a public URL:</strong> Cloudinary saves the video on its global CDN and replies to Python with a <code>secure_url</code>.</div>
+      </div>
+      <div class="handoff-item">
+        <div class="step-num">3</div>
+        <div><strong>Local Python pushes to Airtable:</strong> That same Python script sends the <code>secure_url</code>, Topic, and Caption to Airtable and sets <strong>Status = Video Ready</strong>.</div>
+      </div>
+      <div class="handoff-item">
+        <div class="step-num">4</div>
+        <div><strong>Zapier spots the new row:</strong> Zapier sees the record enter your <code>Video Ready</code> filtered view and immediately posts to <strong>Instagram</strong> while handing the link to <strong>Buffer</strong>.</div>
+      </div>
+      <div class="handoff-item">
+        <div class="step-num">5</div>
+        <div><strong>Buffer &amp; IFTTT finish the rollout:</strong> Buffer publishes to <strong>YouTube Shorts</strong>, <strong>TikTok</strong>, and <strong>Pinterest</strong>, and IFTTT echoes the live YouTube Short onto <strong>X (@axiomfoundryhq)</strong>.</div>
+      </div>
+    </div>
+
+    <footer>
+      Built for <strong>Axiom Foundry</strong> • <a href="https://github.io">axiomfoundry-edu.github.io</a>
+    </footer>
+  </div>
+  <script>
+    const stages = [
+      {
+        step: "Stage 1",
+        icon: "🧠",
+        title: "OpenRouter",
+        role: "AI Scriptwriter",
+        fullTitle: "1. OpenRouter — The AI Scriptwriter",
+        desc: "Your Python script sends a topic prompt to OpenRouter using your free API key. OpenRouter returns a clear, 5th-grader Feynman voiceover script and social media caption.",
+        handoff: "Next Hand-Off → Sends generated script & caption back to your Windows PC.",
+        log: "[OPENROUTER] Generated Feynman script + caption via openrouter/free ($0.00).",
+        payload: '{\n  "model": "openrouter/free",\n  "topic": "How Docker Containers Isolate Apps",\n  "caption": "Most memorize. Few understand. Here is how containers actually work."\n}'
+      },
+      {
+        step: "Stage 2",
+        icon: "💻",
+        title: "Local Python",
+        role: "Windows Courier",
+        fullTitle: "2. Local Python (Windows PC) — The Courier",
+        desc: "Your local script (push_video.py) takes your rendered .mp4 file on Windows, signs it with your Cloudinary API secret, and uploads it to the cloud.",
+        handoff: "Next Hand-Off → Uploads local .mp4 file to Cloudinary.",
+        log: "[PYTHON] Reading C:\\axiom-edu-automation\\video.mp4 -> Uploading to Cloudinary...",
+        payload: '{\n  "local_file": "C:\\\\axiom-edu-automation\\\\video.mp4",\n  "action": "POST /v1_1/axiomfoundry/video/upload",\n  "status": "Uploading binary stream..."\n}'
+      },
+      {
+        step: "Stage 3",
+        icon: "☁️",
+        title: "Cloudinary",
+        role: "Cloud Media CDN",
+        fullTitle: "3. Cloudinary — Cloud Media Warehouse",
+        desc: "Cloudinary stores your .mp4 in the cloud and immediately hands back a public HTTPS link so external automation tools can access your video without touching your PC.",
+        handoff: "Next Hand-Off → Returns public secure_url to your Python script.",
+        log: "[CLOUDINARY] Stored video -> Returned https://cloudinary.com",
+        payload: '{\n  "public_id": "ax_manual_1796050000",\n  "format": "mp4",\n  "secure_url": "https://cloudinary.com"\n}'
+      },
+      {
+        step: "Stage 4",
+        icon: "📊",
+        title: "Airtable",
+        role: "Control Brain",
+        fullTitle: "4. Airtable — Master Control Brain",
+        desc: "Your Python script writes a new row in 'Axiom Foundry Content Brain' with the Topic, Caption, and Cloudinary URL, setting Status to 'Video Ready'.",
+        handoff: "Next Hand-Off → Row enters 'Video Ready' view, waking up Zapier.",
+        log: "[AIRTABLE] New row added to Content Pipeline -> Status set to 'Video Ready'.",
+        payload: '{\n  "base": "Axiom Foundry Content Brain",\n  "view": "Video Ready",\n  "fields": {\n    "Status": "Video Ready",\n    "Media URL": "https://cloudinary.com"\n  }\n}'
+      },
+      {
+        step: "Stage 5",
+        icon: "⚡",
+        title: "Zapier",
+        role: "Traffic Controller",
+        fullTitle: "5. Zapier — The Traffic Controller",
+        desc: "Zapier detects the new row in your 'Video Ready' filtered view and triggers two actions simultaneously: publishing directly to Instagram Reels and forwarding the link to Buffer.",
+        handoff: "Next Hand-Off → Publishes to Instagram (@AxiomFoundry) + sends payload to Buffer.",
+        log: "[ZAPIER] Triggered by Airtable -> Sent Reel to Instagram & queued Buffer.",
+        payload: '{\n  "trigger": "Airtable: New Record in View (Video Ready)",\n  "action_1": "Instagram Business -> Publish Reel (@AxiomFoundry)",\n  "action_2": "Buffer -> Add to Queue"\n}'
+      },
+      {
+        step: "Stage 6",
+        icon: "📣",
+        title: "Buffer",
+        role: "3-Channel Hub",
+        fullTitle: "6. Buffer — Multi-Channel Publisher (Kicks In Here)",
+        desc: "Buffer receives the Cloudinary video link and caption from Zapier and distributes it across all 3 connected free channels: YouTube Shorts, TikTok, and Pinterest.",
+        handoff: "Next Hand-Off → Publishes to YouTube (@AxiomFoundry1), TikTok, and Pinterest.",
+        log: "[BUFFER] Publishing to YouTube (@AxiomFoundry1), TikTok & Pinterest...",
+        payload: '{\n  "slot_1": "YouTube (@AxiomFoundry1) -> Published Short",\n  "slot_2": "TikTok (@AxiomFoundry) -> Published Video",\n  "slot_3": "Pinterest (Axiom Foundry) -> Published Idea Pin"\n}'
+      },
+      {
+        step: "Stage 7",
+        icon: "🐦",
+        title: "IFTTT → X",
+        role: "Social Echo",
+        fullTitle: "7. IFTTT — X (@axiomfoundryhq) Relay",
+        desc: "Once Buffer publishes your Short on YouTube (@AxiomFoundry1), IFTTT detects the new public video and automatically posts it to X (@axiomfoundryhq) with zero API fees.",
+        handoff: "Complete → All 5 Axiom Foundry channels are live!",
+        log: "[IFTTT] Detected new YouTube Short -> Tweeted live link to @axiomfoundryhq!",
+        payload: '{\n  "trigger": "YouTube: New public video on @AxiomFoundry1",\n  "action": "X: Post tweet to @axiomfoundryhq",\n  "channels_live": ["YouTube", "Instagram", "TikTok", "Pinterest", "X"]\n}'
+      }
+    ];
+
+    let currentIdx = 0;
+    let timer = null;
+
+    const trackEl = document.getElementById("pipelineTrack");
+    const fillEl = document.getElementById("packetFill");
+    const logEl = document.getElementById("packetLog");
+    const statusEl = document.getElementById("statusText");
+    const inspTitle = document.getElementById("inspTitle");
+    const inspDesc = document.getElementById("inspDesc");
+    const inspHandoff = document.getElementById("inspHandoff");
+    const inspPayload = document.getElementById("inspPayload");
+    const playBtn = document.getElementById("playBtn");
+
+    function renderTrack() {
+      trackEl.innerHTML = stages.map((s, idx) =>
+        '<div class="node ' + (idx === currentIdx ? 'active ' : '') + (idx < currentIdx ? 'completed' : '') + '" onclick="selectStage(' + idx + ')">' +
+          '<div class="node-step">' + s.step + '</div>' +
+          '<span class="node-icon">' + s.icon + '</span>' +
+          '<div class="node-title">' + s.title + '</div>' +
+          '<div class="node-role">' + s.role + '</div>' +
+        '</div>'
+      ).join("");
+
+      const s = stages[currentIdx];
+      fillEl.style.width = (((currentIdx + 1) / stages.length) * 100) + "%";
+      statusEl.textContent = "Stage " + (currentIdx + 1) + " of " + stages.length + ": " + s.title;
+      logEl.textContent = s.log;
+      inspTitle.textContent = s.fullTitle;
+      inspDesc.textContent = s.desc;
+      inspHandoff.textContent = s.handoff;
+      inspPayload.textContent = s.payload;
+    }
+
+    function selectStage(idx) {
+      stopSimulation();
+      currentIdx = idx;
+      renderTrack();
+    }
+
+    function stopSimulation() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        playBtn.textContent = "▶ Simulate Live Video Packet";
+      }
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (timer) {
+        stopSimulation();
+        return;
+      }
+      currentIdx = 0;
+      renderTrack();
+      playBtn.textContent = "⏸ Pause Simulation";
+      timer = setInterval(() => {
+        if (currentIdx < stages.length - 1) {
+          currentIdx++;
+          renderTrack();
+        } else {
+          stopSimulation();
+        }
+      }, 1700);
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      stopSimulation();
+      currentIdx = (currentIdx - 1 + stages.length) % stages.length;
+      renderTrack();
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      stopSimulation();
+      currentIdx = (currentIdx + 1) % stages.length;
+      renderTrack();
+    });
+
+    renderTrack();
+  </script>
+</body>
+</html>
