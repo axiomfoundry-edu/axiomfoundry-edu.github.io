@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axiom Foundry — $0/Mo Automated Multi-Channel Pipeline Blueprint</title>
+<style>
+  :root {
+    --bg: #070A12;
+    --card: #0D1320;
+    --navy: #162235;
+    --gold: #D6B872;
+    --cyan: #38BDF8;
+    --mint: #34D399;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    padding: 32px 18px 80px;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--card));
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 32px;
+    margin-bottom: 28px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(214, 184, 114, 0.15);
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 28px; color: var(--gold); margin-bottom: 8px; }
+  h2 {
+    font-size: 20px;
+    color: var(--gold);
+    border-bottom: 1px solid rgba(214, 184, 114, 0.3);
+    padding-bottom: 8px;
+    margin: 30px 0 16px;
+  }
+  h3 { font-size: 16px; color: var(--cyan); margin-bottom: 6px; }
+  p { color: var(--muted); margin-bottom: 12px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(214, 184, 114, 0.35);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .step-num {
+    display: inline-block;
+    background: var(--navy);
+    color: var(--mint);
+    border: 1px solid var(--mint);
+    font-weight: 800;
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  code, pre {
+    font-family: Consolas, "Courier New", monospace;
+    background: #05080F;
+    color: var(--mint);
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+  }
+  code { padding: 2px 6px; font-size: 13px; }
+  pre { padding: 14px; overflow-x: auto; font-size: 13px; margin: 10px 0 16px; }
+  ul { padding-left: 20px; color: var(--text); }
+  li { margin-bottom: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 24px;
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  th, td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #1E293B;
+    font-size: 14px;
+  }
+  th { background: var(--navy); color: var(--gold); }
+  .ok { color: var(--mint); font-weight: 700; }
+  footer {
+    margin-top: 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">$0/Month Architecture Reference</div>
+    <h1>Axiom Foundry — Complete Drop-Folder &amp; Multi-Platform Automation Blueprint</h1>
+    <p>End-to-end daily publishing workflow, verification checklist, app-by-app configuration guide, and free-tier continuity swaps.</p>
+  </header>
+
+  <h2>1. Daily Publishing Workflow (Zero-Touch Drop Folder)</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="step-num">STEP 1 — DROP FILES</div>
+      <h3>Paste Video + Matching Cover</h3>
+      <p>Save your finished 9.4/10+ <code>.mp4</code> and matching <code>.png</code> or <code>.jpg</code> cover with the same base filename into:</p>
+      <code>C:\axiom-edu-automation\DROP_READY\</code>
+      <p style="margin-top:8px;">Example: <code>Tokenization_LLMs.mp4</code> + <code>Tokenization_LLMs.png</code></p>
+    </div>
+    <div class="card">
+      <div class="step-num">STEP 2 — RUN WATCHER</div>
+      <h3>Launch Drop Watcher</h3>
+      <p>Double-click <code>START_DROP_WATCHER.bat</code> (or run in PowerShell):</p>
+      <pre>.\START_DROP_WATCHER.bat</pre>
+      <p>Scans <code>DROP_READY\</code> every 5 seconds until you press <code>Ctrl+C</code>.</p>
+    </div>
+    <div class="card">
+      <div class="step-num">STEP 3 — AUTO-PUBLISH</div>
+      <h3>5-Stage Automated Pipeline</h3>
+      <ul>
+        <li>Generates SEO title &amp; captions via OpenRouter Free API.</li>
+        <li>Stamps top-left circular Navy &amp; Gold AF watermark across entire video &amp; optimizes cover &lt; 2 MB.</li>
+        <li>Uploads to YouTube (<code>@AxiomFoundry1</code>) &rarr; triggers IFTTT &rarr; auto-tweets on X (<code>@axiomfoundryhq</code>).</li>
+        <li>Pushes <code>Video Ready</code> to Airtable &rarr; Zapier &rarr; Buffer (TikTok, Pinterest, Instagram).</li>
+        <li>Archives raw + watermarked files + <code>*_META.txt</code> to <code>PUBLISHED_ARCHIVE\</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>2. How to Verify Every Platform Succeeded</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Platform / System</th>
+        <th>Where to Check</th>
+        <th>Success Indicator</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Local Watcher</strong></td>
+        <td>PowerShell Console &amp; <code>PUBLISHED_ARCHIVE\</code></td>
+        <td><span class="ok">5/5 COMPLETE!</span> printed + <code>*_META.txt</code> receipt saved.</td>
+      </tr>
+      <tr>
+        <td><strong>YouTube</strong> (<code>@AxiomFoundry1</code>)</td>
+        <td>Printed <code>https://youtu.be...</code> link or YouTube Studio</td>
+        <td>Video live with top-left AF logo watermark &amp; custom cover thumbnail.</td>
+      </tr>
+      <tr>
+        <td><strong>X / Twitter</strong> (<code>@axiomfoundryhq</code>)</td>
+        <td><code>://x.com</code> (within 5–15 mins)</td>
+        <td>IFTTT Applet auto-tweets <code>{{Title}} {{Url}} #AxiomFoundry</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>TikTok, Pinterest &amp; IG</strong></td>
+        <td><code>://buffer.com</code> &amp; Zapier Task History</td>
+        <td>Airtable <code>Video Ready</code> triggers Zaps 1–3 into all 3 Buffer queues.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Complete App Configuration Reference (8-App Stack)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>App</th>
+        <th>Free Tier Limit</th>
+        <th>Exact Configuration</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Local Python Watcher</strong></td>
+        <td>Unlimited ($0/mo)</td>
+        <td><code>watch_drop.py</code> via <code>.dsh</code> Python 3.12 runtime + <code>youtube_token.json</code> OAuth.</td>
+      </tr>
+      <tr>
+        <td><strong>2. OpenRouter API</strong></td>
+        <td>Free models ($0/mo)</td>
+        <td><code>openrouter/free</code> generates JSON title, social caption, and YouTube description.</td>
+      </tr>
+      <tr>
+        <td><strong>3. Cloudinary</strong></td>
+        <td>25 credits/mo</td>
+        <td>Hosts raw &amp; watermarked MP4s (<code>l_image:axiom_logo_no_white_ring</code>) + &lt;2 MB JPG covers.</td>
+      </tr>
+      <tr>
+        <td><strong>4. Airtable</strong></td>
+        <td>1,000 rows/base</td>
+        <td>Table <code>Videos</code> with filtered view <code>Video Ready</code> (<code>Status = "Video Ready"</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>5. Zapier</strong></td>
+        <td>100 tasks/mo (2-step)</td>
+        <td>3 Zaps built fresh via <code>+</code>: <code>AF 1 - Instagram Reel</code>, <code>2. AF 2 - TikTok</code>, <code>AF 3 - Pinterest</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>6. Buffer</strong></td>
+        <td>3 channels, 10 posts/ch</td>
+        <td>Connected via Direct Login (zero Facebook): IG, TikTok, Pinterest (Board <code>236579855364882987</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>7. IFTTT</strong></td>
+        <td>2 Applets, 1,000 credits</td>
+        <td>Trigger: YouTube new public upload &rarr; Action: X post tweet.</td>
+      </tr>
+      <tr>
+        <td><strong>8. ManyChat + GitHub Pages</strong></td>
+        <td>1,000 contacts / Free static</td>
+        <td>IG Direct Login DM keywords (<code>NOTES, GUIDE, LINK</code>) &rarr; <code>axiomfoundry-edu.github.io</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4. Zero-Cost Continuity Swaps (If Any Free Tier Hits Its Cap)</h2>
+  <ul>
+    <li><strong>Zapier / Buffer Cap:</strong> Switch to self-hosted local <strong>n8n</strong> on Windows 11 (unlimited free workflows), Make.com Free (1,000 ops/mo), or direct Python API posting.</li>
+    <li><strong>ManyChat Cap:</strong> Switch to Meta Business Suite native Instagram Automations (100% free, unlimited contacts) or local n8n webhook.</li>
+    <li><strong>Airtable 1,000-Row Cap:</strong> Switch to Google Sheets (unlimited rows + Apps Script) or local SQLite (<code>pipeline.db</code>).</li>
+    <li><strong>Cloudinary 25-Credit Cap:</strong> Switch to Cloudflare R2 Free (10 GB storage, zero egress fees) or Backblaze B2.</li>
+  </ul>
+
+  <footer>
+    Axiom Foundry &bull; First-Principles Visual Engineering &amp; Automated Systems &bull; <code>axiomfoundry-edu.github.io</code>
+  </footer>
+
+</div>
+</body>
+</html>
