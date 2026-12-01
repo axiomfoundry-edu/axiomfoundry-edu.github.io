@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strata Exchange — System Architecture</title>
+<style>
+  :root {
+    --bg: #070B12; --card: #0D1422; --navy: #142238;
+    --teal: #2DD4BF; --gold: #E2B857; --text: #F8FAFC;
+    --muted: #94A3B8; --border: rgba(45, 212, 191, 0.28);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; padding: 32px 18px 80px; }
+  .container { max-width: 1020px; margin: 0 auto; }
+  .eyebrow { display: inline-block; color: var(--teal); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+  h1 { font-size: 32px; color: var(--text); margin-bottom: 10px; }
+  .lead { color: var(--muted); font-size: 16px; max-width: 820px; margin-bottom: 24px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+  button { background: var(--navy); color: var(--text); border: 1px solid var(--border); padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+  button:hover { border-color: var(--teal); transform: translateY(-1px); }
+  button.primary { background: var(--teal); color: #041311; border-color: var(--teal); }
+  .pipeline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .node { background: var(--card); border: 1px solid #1E293B; border-radius: 12px; padding: 14px 10px; text-align: center; cursor: pointer; transition: all 0.25s ease; }
+  .node.active { background: var(--navy); border-color: var(--teal); box-shadow: 0 0 22px rgba(45, 212, 191, 0.25); transform: translateY(-3px); }
+  .node .num { font-size: 11px; color: var(--gold); font-weight: 800; margin-bottom: 4px; }
+  .node .name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .packet-bar { background: #050911; border: 1px solid var(--teal); border-radius: 10px; padding: 12px 16px; font-family: Consolas, monospace; font-size: 13px; color: var(--teal); margin-bottom: 18px; }
+  .stage-panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 36px; }
+  .stage-panel h3 { font-size: 20px; color: var(--gold); margin-bottom: 8px; }
+  .stage-panel p { color: var(--muted); margin-bottom: 14px; }
+  pre { background: #05080F; border: 1px solid #1E293B; border-radius: 10px; padding: 14px; font-family: Consolas, monospace; font-size: 13px; color: #A7F3D0; overflow-x: auto; }
+  h2 { font-size: 22px; color: var(--text); border-bottom: 1px solid #1E293B; padding-bottom: 10px; margin: 34px 0 18px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .card { background: var(--card); border: 1px solid #1E293B; border-radius: 14px; padding: 20px; }
+  .card h4 { font-size: 17px; color: var(--teal); margin-bottom: 4px; }
+  .tag { font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 10px; display: block; }
+  .card p { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  .seq-item { display: flex; gap: 14px; background: var(--card); border: 1px solid #1E293B; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .seq-num { min-width: 32px; height: 32px; border-radius: 50%; background: var(--navy); border: 1px solid var(--teal); color: var(--teal); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="eyebrow">Strata Exchange &bull; System Architecture</div>
+  <h1>How Your Zero-Cost Automated Storefront Factory Works</h1>
+  <p class="lead">An interactive breakdown of how <strong>Google Sheets + Gemini AI</strong>, <strong>Cloudinary</strong>, <strong>Local Self-Hosted n8n</strong>, <strong>Buffer</strong>, <strong>ManyChat</strong>, and <strong>GitHub Pages + WhatsApp Business</strong> move every item from inventory row to instant buyer checkout.</p>
+  <div class="controls">
+    <button class="primary" onclick="simulate()">&#9654; Simulate Live Listing Packet</button>
+    <button onclick="step(-1)">&larr; Previous Step</button>
+    <button onclick="step(1)">Next Step &rarr;</button>
+  </div>
+  <div class="pipeline-grid" id="nodes"></div>
+  <div class="packet-bar" id="packetBar">[PACKET] Waiting at Stage 1 — Click any box or press "Simulate Live Listing Packet".</div>
+  <div class="stage-panel">
+    <h3 id="stageTitle"></h3>
+    <p id="stageDesc"></p>
+    <pre id="stagePayload"></pre>
+  </div>
+  <h2>01 What Each App Is &amp; Its Exact Role</h2>
+  <div class="cards">
+    <div class="card"><h4>Google Sheets + Gemini AI</h4><span class="tag">Master Inventory Brain ($0 Free Tier)</span><p><strong>What it is:</strong> Live <code>Store_Inventory_Master</code> sheet with <code>AI_SALES()</code> Apps Script and published <code>.csv</code> feed.</p><p><strong>What it does:</strong> Writes specs + pre-filled <code>wa.me</code> checkout links. Setting <strong>Status = LIST</strong> triggers n8n.</p></div>
+    <div class="card"><h4>Cloudinary</h4><span class="tag">Product Media Warehouse ($0 Free Tier)</span><p><strong>What it is:</strong> Global CDN for product photos and short showcase clips.</p><p><strong>What it does:</strong> Supplies fast HTTPS <code>Photo_URL</code> links to n8n, Buffer, and your storefront.</p></div>
+    <div class="card"><h4>Local n8n (Windows 11)</h4><span class="tag">Unlimited Visual Workflow Engine ($0 Self-Hosted)</span><p><strong>What it is:</strong> Node-based automation running locally at <code>localhost:5678</code> with zero task limits.</p><p><strong>What it does:</strong> Polls Google Sheets for <code>Status = LIST</code>, pushes to Buffer, and updates <code>Status = ACTIVE</code>.</p></div>
+    <div class="card"><h4>Buffer + Social Channels</h4><span class="tag">Omnichannel Broadcaster ($0 Free Tier)</span><p><strong>What it is:</strong> Connected to Hidden-Owner FB Page, IG Business (<code>@StrataExchange</code>), and TikTok Business.</p><p><strong>What it does:</strong> Publishes formatted product listings automatically across social feeds.</p></div>
+    <div class="card"><h4>ManyChat DM Funnel</h4><span class="tag">Comment-to-Checkout ($0 Free Tier)</span><p><strong>What it is:</strong> Keyword trigger watching comments/DMs for <code>PRICE</code>, <code>BUY</code>, or <code>LINK</code>.</p><p><strong>What it does:</strong> Auto-DMs specs, price, and direct <code>wa.me</code> checkout link.</p></div>
+    <div class="card"><h4>GitHub Pages + WhatsApp Business</h4><span class="tag">Live CSV Storefront ($0 Free Tier)</span><p><strong>What it is:</strong> Static catalog (<code>strataexchange.github.io</code>) reading your live Sheet <code>.csv</code> + isolated WhatsApp Business.</p><p><strong>What it does:</strong> Buyers filter items in real time and tap <strong>Buy via WhatsApp</strong> with SKU pre-filled.</p></div>
+  </div>
+  <h2>02 Who Pushes What? (Exact Hand-Off Sequence)</h2>
+  <div class="seq-item"><div class="seq-num">1</div><div><strong>Inventory row added in Google Sheets:</strong> Enter SKU, Item Name, Price, Condition, and Photo URL in <code>Store_Inventory_Master</code> and set <strong>Status = LIST</strong>.</div></div>
+  <div class="seq-item"><div class="seq-num">2</div><div><strong>Gemini AI writes sales copy &amp; checkout link:</strong> <code>AI_SALES()</code> generates bullet specs, caption, and encoded <code>https://wa.me...</code> link.</div></div>
+  <div class="seq-item"><div class="seq-num">3</div><div><strong>Local n8n detects Status = LIST:</strong> Your Windows 11 n8n workflow reads the row and hands media + caption to Buffer.</div></div>
+  <div class="seq-item"><div class="seq-num">4</div><div><strong>Buffer publishes &amp; n8n marks ACTIVE:</strong> Buffer posts to FB Page, IG, and TikTok while n8n flips the Sheet row to <strong>Status = ACTIVE</strong>.</div></div>
+  <div class="seq-item"><div class="seq-num">5</div><div><strong>GitHub storefront &amp; ManyChat convert buyers:</strong> Active items appear live on <code>strataexchange.github.io</code>, and commenting <code>BUY</code> or tapping <strong>Buy via WhatsApp</strong> opens checkout.</div></div>
+  <footer>Built for <strong>Strata Exchange</strong> &bull; Powered by Local n8n + Zero-Cost Cloud Stack</footer>
+</div>
+<script>
+const STAGES = [
+  { name: "Google Sheets", title: "Stage 1 of 7: Store_Inventory_Master (Google Sheets)", desc: "You add a new product row with SKU, Price, Specs, and Photo URL, then flip Status to LIST.", packet: "[PACKET] Row STR-104 entered Store_Inventory_Master with Status = LIST...", payload: '{\n  "SKU": "STR-104",\n  "Item_Name": "ThinkPad X1 Carbon Gen 11",\n  "Price": "$680",\n  "Status": "LIST"\n}' },
+  { name: "Gemini AI", title: "Stage 2 of 7: Gemini AI_SALES() & WhatsApp Link Builder", desc: "Apps Script formats persuasive bullet specs and builds an encoded wa.me checkout link automatically.", packet: "[PACKET] Gemini AI generated sales copy + pre-filled WhatsApp checkout URL...", payload: '{\n  "Sales_Caption": "Ultra-light 1.12kg Carbon chassis | 32GB RAM | Mint Grade-A",\n  "WhatsApp_Link": "https://wa.me"\n}' },
+  { name: "Cloudinary CDN", title: "Stage 3 of 7: Cloudinary Product Media Warehouse", desc: "High-resolution product images and short demo clips are served via fast HTTPS CDN links.", packet: "[PACKET] Verified HTTPS Photo_URL ready for social & web embeds...", payload: '{\n  "Photo_URL": "https://cloudinary.com",\n  "Format": "1080x1350 Web-Optimized"\n}' },
+  { name: "Local n8n", title: "Stage 4 of 7: Self-Hosted Local n8n Workflow Engine", desc: "n8n running locally on Windows 11 polls the Sheet, builds the social payload, and triggers Buffer.", packet: "[PACKET] Local n8n node executed -> Routing listing to Buffer & updating Sheet...", payload: '{\n  "Workflow": "Strata_Exchange_Auto_Lister",\n  "Execution_Cost": "$0.00 (Self-Hosted Local)",\n  "Next_Action": "Buffer_Queue + Sheet_Status_ACTIVE"\n}' },
+  { name: "Buffer & Socials", title: "Stage 5 of 7: Multi-Channel Social Rollout", desc: "Listing publishes to Hidden-Owner Facebook Page, Instagram Business (@StrataExchange), and TikTok.", packet: "[PACKET] Published across FB Page, Instagram (@StrataExchange), and TikTok...", payload: '{\n  "Channels": ["FB: Strata Exchange", "IG: @StrataExchange", "TikTok: @StrataExchange"],\n  "CTA": "Comment BUY or tap Storefront Link"\n}' },
+  { name: "ManyChat DM", title: "Stage 6 of 7: ManyChat Keyword-to-Checkout Funnel", desc: "Any buyer commenting PRICE, BUY, or LINK receives an instant automated DM with the WhatsApp link.", packet: "[PACKET] Comment keyword BUY matched -> Auto-DM sent with wa.me link...", payload: '{\n  "Trigger_Keywords": ["PRICE", "BUY", "LINK"],\n  "Auto_DM": "Here is the direct WhatsApp checkout link for STR-104!"\n}' },
+  { name: "Storefront & WA", title: "Stage 7 of 7: GitHub Pages CSV Storefront + WhatsApp Business", desc: "strataexchange.github.io renders the live CSV catalog and routes buyers straight into WhatsApp Business.", packet: "[PACKET] COMPLETE! Buyer tapped Buy via WhatsApp -> Order chat open.", payload: '{\n  "Storefront": "https://github.io",\n  "Feed_Source": "Google_Sheets_Published_CSV",\n  "Checkout": "Isolated WhatsApp Business"\n}' }
+];
+let cur = 0, timer = null;
+const nodesEl = document.getElementById("nodes");
+STAGES.forEach((s, i) => {
+  const d = document.createElement("div"); d.className = "node";
+  d.innerHTML = `<div class="num">STAGE 0${i+1}</div><div class="name">${s.name}</div>`;
+  d.onclick = () => { clearInterval(timer); select(i); };
+  nodesEl.appendChild(d);
+});
+function select(i) {
+  cur = (i + STAGES.length) % STAGES.length;
+  document.querySelectorAll(".node").forEach((el, idx) => el.classList.toggle("active", idx === cur));
+  const s = STAGES[cur];
+  document.getElementById("packetBar").textContent = s.packet;
+  document.getElementById("stageTitle").textContent = s.title;
+  document.getElementById("stageDesc").textContent = s.desc;
+  document.getElementById("stagePayload").textContent = s.payload;
+}
+function step(dir) { clearInterval(timer); select(cur + dir); }
+function simulate() {
+  clearInterval(timer); let idx = 0; select(0);
+  timer = setInterval(() => { idx++; if (idx >= STAGES.length) { clearInterval(timer); return; } select(idx); }, 1300);
+}
+select(0);
+</script>
+</body>
+</html>
