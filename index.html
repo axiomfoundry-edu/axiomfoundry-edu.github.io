@@ -1,32 +1,308 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Axiom Foundry — Science & Systems Explained</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0b0f19; color: #f1f5f9; margin: 0; padding: 2rem 1rem; text-align: center; }
-    .wrap { max-width: 680px; margin: 0 auto; }
-    h1 { font-size: 2.2rem; margin-bottom: 0.4rem; letter-spacing: -0.02em; }
-    p.sub { color: #94a3b8; font-size: 1.1rem; margin-bottom: 2rem; }
-    .card { background: #1e293b; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: left; }
-    video { width: 100%; max-width: 340px; display: block; margin: 1rem auto; border-radius: 12px; }
-    .tag { display: inline-block; background: #38bdf8; color: #0f172a; font-weight: 700; font-size: 0.75rem; padding: 0.25rem 0.65rem; border-radius: 999px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axiom Foundry — Concepts • Systems • Knowledge</title>
+<style>
+  :root {
+    --navy-deep: #0b1b2e;
+    --navy-main: #112741;
+    --navy-card: rgba(13, 30, 51, 0.92);
+    --grid-line: rgba(56, 189, 248, 0.08);
+    --gold-light: #e3cea0;
+    --gold-mid: #cbb279;
+    --gold-dark: #9e7f47;
+    --sky: #38bdf8;
+    --text: #f8fafc;
+    --muted: #9fb3c8;
+    --mono: 'Cascadia Code', 'Consolas', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--navy-main);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+      radial-gradient(circle at 75% 15%, #19385c 0%, #0b1b2e 85%);
+    background-size: 36px 36px, 36px 36px, 100% 100%;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 22px 18px 70px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 16px 24px; border-radius: 16px;
+    background: var(--navy-card);
+    border: 1px solid rgba(203, 178, 121, 0.32);
+    box-shadow: 0 12px 32px rgba(5, 12, 24, 0.45);
+    margin-bottom: 26px;
+    animation: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .brand { display: flex; align-items: center; gap: 15px; }
+  .wordmark h1 {
+    font-size: 1.38rem; font-weight: 800; letter-spacing: 0.14em;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold-mid), var(--gold-dark));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .tagline {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; margin-top: 3px; color: var(--text);
+  }
+  .tagline .dot { color: var(--gold-mid); margin: 0 4px; }
+  .tagline .know { color: var(--sky); }
+
+  .nav-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    padding: 9px 16px; border-radius: 9px; font-weight: 600; font-size: 0.82rem;
+    letter-spacing: 0.04em; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid rgba(203, 178, 121, 0.38);
+    background: rgba(11, 27, 46, 0.85); color: var(--gold-light);
+    transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+  }
+  .btn:hover { transform: translateY(-2px); border-color: var(--gold-light); box-shadow: 0 6px 18px rgba(203,178,121,0.18); }
+  .btn-gold {
+    background: linear-gradient(135deg, #cbb279, #9e7f47);
+    color: #091524; border: none; font-weight: 800;
+  }
+
+  .hero {
+    position: relative; overflow: hidden; text-align: center;
+    padding: 48px 24px; border-radius: 20px;
+    background: var(--navy-card);
+    border: 1px solid rgba(203, 178, 121, 0.3);
+    box-shadow: 0 18px 40px rgba(5, 12, 24, 0.5);
+    margin-bottom: 26px;
+    animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hero-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.16; pointer-events: none; }
+  .hero h2 {
+    font-size: clamp(1.7rem, 3.5vw, 2.45rem); letter-spacing: 0.03em; line-height: 1.2; margin-bottom: 12px;
+    color: var(--text);
+  }
+  .hero h2 span { color: var(--gold-light); }
+  .hero p { max-width: 640px; margin: 0 auto 24px; color: var(--muted); font-size: 1rem; line-height: 1.6; }
+
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 7px 14px; border-radius: 8px;
+    border: 1px solid rgba(203, 178, 121, 0.3);
+    background: var(--navy-card); color: var(--muted);
+    font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; cursor: pointer;
+  }
+  .pill.active { background: rgba(203, 178, 121, 0.18); color: var(--gold-light); border-color: var(--gold-mid); }
+  .search-inp {
+    padding: 9px 14px; border-radius: 9px;
+    border: 1px solid rgba(203, 178, 121, 0.3);
+    background: var(--navy-deep); color: var(--text); width: 260px; font-size: 0.85rem; outline: none;
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); gap: 20px; }
+  .ep-card {
+    background: var(--navy-card);
+    border: 1px solid rgba(203, 178, 121, 0.25);
+    border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.22s, border-color 0.2s, box-shadow 0.22s;
+    animation: rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .ep-card:hover { transform: translateY(-5px); border-color: var(--gold-mid); box-shadow: 0 18px 36px rgba(5, 12, 24, 0.6); }
+  .thumb-box { position: relative; aspect-ratio: 16/9; background: #091626; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; border-bottom: 1px solid rgba(203,178,121,0.2); }
+  .thumb-box img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transition: transform 0.3s; }
+  .ep-card:hover .thumb-box img { transform: scale(1.04); }
+  .play-ring {
+    position: absolute; width: 54px; height: 54px; border-radius: 50%;
+    background: rgba(11, 27, 46, 0.88); border: 2px solid var(--gold-mid); color: var(--gold-light);
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .dur-tag { position: absolute; bottom: 10px; right: 10px; font-family: var(--mono); font-size: 0.72rem; background: rgba(9,21,36,0.88); border: 1px solid rgba(203,178,121,0.35); color: var(--gold-light); padding: 3px 7px; border-radius: 5px; }
+  .ep-body { padding: 18px; }
+  .ep-cat { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; color: var(--sky); letter-spacing: 0.08em; }
+  .ep-body h3 { font-size: 1.05rem; margin: 7px 0 8px; line-height: 1.38; color: var(--text); }
+  .ep-body p { font-size: 0.86rem; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+  .ep-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid rgba(203,178,121,0.18); font-size: 0.78rem; color: var(--gold-mid); }
+
+  .modal { display: none; position: fixed; inset: 0; background: rgba(6, 15, 28, 0.86); backdrop-filter: blur(10px); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+  .modal.open { display: flex; }
+  .modal-card { width: 100%; max-width: 760px; background: var(--navy-main); border: 1px solid var(--gold-mid); border-radius: 18px; padding: 22px; box-shadow: 0 25px 60px rgba(0,0,0,0.65); }
+  footer { text-align: center; margin-top: 48px; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.08em; }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Axiom Foundry</h1>
-    <p class="sub">Complex science, engineering, and hidden systems decoded in 60 seconds.</p>
-            <div class="card" style="text-align:center;padding:36px 24px;">
-      <span class="tag">COMING SOON</span>
-      <h2 style="margin-top:12px;">Next 60-Second Breakdown Dropping Soon</h2>
-      <p style="max-width:440px;margin:10px auto 18px;opacity:0.85;">Complex science, engineering, and hidden AI systems decoded in 60 seconds. New interactive episodes are currently in production.</p>
-      <div style="display:inline-block;padding:10px 20px;border-radius:999px;border:1px solid rgba(56,189,248,0.4);font-size:0.85rem;font-weight:700;letter-spacing:0.06em;">
-        STAY TUNED &bull; AXIOM FOUNDRY
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="52" height="52" viewBox="0 0 100 100" fill="none">
+        <defs>
+          <linearGradient id="afGold" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e8d5ab"/>
+            <stop offset="50%" stop-color="#cbb279"/>
+            <stop offset="100%" stop-color="#96773f"/>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="46" fill="#091626" stroke="url(#afGold)" stroke-width="3.5"/>
+        <circle cx="50" cy="50" r="39" stroke="url(#afGold)" stroke-width="1.4" stroke-opacity="0.75"/>
+        <path d="M26 68 L41 30 L49 30 L49 68 M31 55 L49 55" stroke="url(#afGold)" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"/>
+        <path d="M55 68 L55 30 L75 30 M55 48 L70 48" stroke="url(#afGold)" stroke-width="5.5" stroke-linecap="square"/>
+      </svg>
+      <div class="wordmark">
+        <h1>AXIOM FOUNDRY</h1>
+        <div class="tagline">CONCEPTS <span class="dot">&bull;</span> SYSTEMS <span class="dot">&bull;</span> <span class="know">KNOWLEDGE</span></div>
       </div>
     </div>
+    <div class="nav-actions">
+      <a href="#episodes" class="btn">Episodes</a>
+      <a href="https://youtube.com" target="_blank" class="btn btn-gold">&#9654; YouTube Channel</a>
+    </div>
+  </header>
 
+  <section class="hero">
+    <svg class="hero-bg-svg" viewBox="0 0 800 300" fill="none">
+      <polygon points="400,30 500,88 500,204 400,262 300,204 300,88" stroke="#cbb279" stroke-width="1.5"/>
+      <polygon points="400,65 470,105 470,185 400,225 330,185 330,105" stroke="#38bdf8" stroke-width="1"/>
+      <line x1="400" y1="30" x2="400" y2="262" stroke="#cbb279" stroke-width="1"/>
+      <line x1="300" y1="88" x2="500" y2="204" stroke="#cbb279" stroke-width="1"/>
+      <line x1="500" y1="88" x2="300" y2="204" stroke="#cbb279" stroke-width="1"/>
+      <path d="M60 150 H260 L290 120 H330 M740 150 H540 L510 180 H470" stroke="#cbb279" stroke-width="1.5"/>
+    </svg>
+    <h2>Complex Systems &amp; Hidden Mechanics.<br><span>Decoded in 60 Seconds.</span></h2>
+    <p>Axiom Foundry breaks down science, engineering, and artificial intelligence architectures so a 5th grader gets it and an engineer nods.</p>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+      <a href="#episodes" class="btn btn-gold">Browse Visual Blueprints &darr;</a>
+      <a href="https://youtube.com" target="_blank" class="btn">Watch Latest Short &nearr;</a>
+    </div>
+  </section>
 
+  <div id="episodes" class="toolbar">
+    <div class="pills">
+      <button class="pill active" onclick="setCat('ALL', this)">ALL BLUEPRINTS</button>
+      <button class="pill" onclick="setCat('SYSTEMS', this)">SYSTEMS &amp; AI</button>
+      <button class="pill" onclick="setCat('CONCEPTS', this)">CONCEPTS</button>
+      <button class="pill" onclick="setCat('COMING SOON', this)">IN PRODUCTION</button>
+    </div>
+    <input type="text" id="epSearch" class="search-inp" placeholder="Search blueprints..." oninput="renderEpisodes()">
+  </div>
+
+  <div id="epGrid" class="grid"></div>
+
+  <footer>
+    AXIOM FOUNDRY &bull; CONCEPTS &bull; SYSTEMS &bull; KNOWLEDGE
+  </footer>
+</div>
+
+<div id="playerModal" class="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 id="modalTitle" style="font-size:1.08rem;color:var(--gold-light);">Blueprint Player</h3>
+      <button class="btn" onclick="closeModal()">&times; Close</button>
+    </div>
+    <div id="modalMedia"></div>
+    <p id="modalDesc" style="margin-top:12px;color:var(--muted);font-size:0.9rem;line-height:1.5;"></p>
+  </div>
+</div>
+
+<script>
+const EPISODES = [
+  {
+    id: "AF-004",
+    category: "SYSTEMS",
+    duration: "0:40",
+    title: "Make Your AI Remember You: Claude Custom Instructions in 40s",
+    summary: "Every new chat starts from zero unless you set a persistent sticky note that Claude reads before every answer.",
+    youtubeId: "z-EGn9FuT6Q",
+    mp4Url: "",
+    thumb: "https://ytimg.com"
+  },
+  {
+    id: "AF-003",
+    category: "SYSTEMS",
+    duration: "0:60",
+    title: "Axiom Foundry Breakdown — Episode #3",
+    summary: "How modern automated intelligence systems process, verify, and synthesize complex signals in real time.",
+    youtubeId: "f7utHahXFEY",
+    mp4Url: "",
+    thumb: "https://ytimg.com"
+  },
+  {
+    id: "AF-005",
+    category: "COMING SOON",
+    duration: "0:60",
+    title: "Next 60-Second Blueprint Dropping Soon",
+    summary: "New visual engineering & science breakdown currently in production. Stay tuned to Axiom Foundry.",
+    youtubeId: "",
+    mp4Url: "",
+    thumb: ""
+  }
+];
+
+let activeCat = "ALL";
+function setCat(cat, btn) {
+  activeCat = cat;
+  document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  renderEpisodes();
+}
+
+function renderEpisodes() {
+  const q = (document.getElementById("epSearch").value || "").toLowerCase();
+  const filtered = EPISODES.filter(e =>
+    (activeCat === "ALL" || e.category === activeCat) &&
+    (!q || e.title.toLowerCase().includes(q) || e.summary.toLowerCase().includes(q))
+  );
+  document.getElementById("epGrid").innerHTML = filtered.map((ep, i) => `
+    <article class="ep-card" style="animation-delay:${i * 0.06}s">
+      <div class="thumb-box" onclick="openEpisode('${ep.id}')">
+        ${ep.thumb ? `<img src="${ep.thumb}" alt="${ep.title}">` : `<div style="color:var(--gold-mid);font-family:var(--mono);font-size:0.82rem;letter-spacing:0.12em;">BLUEPRINT IN PRODUCTION</div>`}
+        ${(ep.youtubeId || ep.mp4Url) ? `<div class="play-ring">&#9654;</div>` : ``}
+        <span class="dur-tag">${ep.duration}</span>
+      </div>
+      <div class="ep-body">
+        <span class="ep-cat">${ep.category} &bull; ${ep.id}</span>
+        <h3>${ep.title}</h3>
+        <p>${ep.summary}</p>
+        <div class="ep-foot">
+          <span>AXIOM FOUNDRY</span>
+          ${ep.youtubeId ? `<a href="https://youtube.com{ep.youtubeId}" target="_blank" class="btn" style="padding:5px 10px;font-size:0.75rem;">Watch on YouTube &nearr;</a>` : `<span>Coming Soon</span>`}
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+function openEpisode(id) {
+  const ep = EPISODES.find(x => x.id === id);
+  if (!ep || (!ep.youtubeId && !ep.mp4Url)) return;
+  document.getElementById("modalTitle").textContent = ep.title;
+  document.getElementById("modalDesc").textContent = ep.summary;
+  const mediaBox = document.getElementById("modalMedia");
+  if (ep.mp4Url) {
+    mediaBox.innerHTML = `<video controls autoplay playsinline style="width:100%;max-height:460px;border-radius:12px;background:#000;" src="${ep.mp4Url}"></video>`;
+  } else {
+    mediaBox.innerHTML = `
+      <div style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid rgba(203,178,121,0.3);">
+        <iframe src="https://youtube-nocookie.com{ep.youtubeId}?autoplay=1" style="position:absolute;inset:0;width:100%;height:100%;border:0;" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div style="margin-top:12px;text-align:right;">
+        <a href="https://youtube.com{ep.youtubeId}" target="_blank" class="btn btn-gold">Open Directly on YouTube &nearr;</a>
+      </div>`;
+  }
+  document.getElementById("playerModal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("playerModal").classList.remove("open");
+  document.getElementById("modalMedia").innerHTML = "";
+}
+
+renderEpisodes();
+</script>
 </body>
 </html>
+
